@@ -16,7 +16,7 @@ $pictures = Pictures::get_all_pictures_by_tag($_GET['query']);
 
 ?>
 
-<?php our_header("", $_GET['query']); ?>
+<?php our_header("", h($_GET['query'])); ?>
 
 <div class="column prepend-1 span-24 first last">
 <h2>Pictures that are tagged as '<?= $_GET['query']  ?>'</h2>
