@@ -8,7 +8,7 @@ require_once("../include/functions.php");
 $bad_login = !(isset($_POST['username']) && isset($_POST['password']));
 if (isset($_POST['username']) && isset($_POST['password']))
 {
-   if ($user = Users::check_login($_POST['username'], $_POST['password'], True))
+   if ($user = Users::check_login($_POST['username'], $_POST['password']))
    {
       Users::login_user($user['id']);
       if (isset($_POST['next']))
