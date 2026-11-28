@@ -7,7 +7,7 @@ if (isset($_POST['password']))
 {
    // check the password strength
    $pass = $_POST['password'];
-   $command = "grep ^". escapeshellarg($pass$) ."/etc/dictionaries-common/words";
+   $command = "grep ^$pass$ /etc/dictionaries-common/words";
    exec($command, $output, $ret);   
    $checked = true;
 }
