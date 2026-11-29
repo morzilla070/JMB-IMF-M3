@@ -21,6 +21,11 @@ if(!isset($_GET['userid']))
    error_404();
 }
 
+$current = Users::current_user();
+if ($_GET['userid'] != $current['id']) {
+   error_404();   // no autorizado a ver otros perfiles
+}
+
 $user = Users::get_user($_GET['userid']);
 if (!$user)
 {
