@@ -1,1 +1,18 @@
 Options -Indexes
+
+# Forzar HTTPS (redirección 301 de HTTP a HTTPS)
+RewriteEngine On
+# Condición, aplica línea 8 si la petición no va por HTTPS
+RewriteCond %{HTTPS} off
+# Reconstruye cualquier ruta con HTTPS y reenvía allí al usuario
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# HSTS, obliga al navegador a conectarse exclusivamente mediante HTTPS
+Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+# La cookie solo se envía por HTTPS
+php_flag  session.cookie_secure   On
+# JS no puede leer la cookie, evita XSS y resuelve "Cookie Sin Flag HttpOnly"
+php_flag  session.cookie_httponly On
+# Solo se envía si la petición nace del propio sitio
+php_value session.cookie_samesite Strict
