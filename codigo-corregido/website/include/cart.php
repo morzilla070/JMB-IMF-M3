@@ -21,6 +21,18 @@ class Cart
 	 return False;
       }
       $couponid = $arr['id'];
+
+      // PARA EVITAR CUPONES DUPLICADOS
+      // Construye la consulta para comprobar si la dupla (carrito/cupón) actual ya existe
+      $check = sprintf("SELECT 1 from `cart_coupons` where cart_id = '%d' and coupon_id = '%d' LIMIT 1;",
+         mysql_real_escape_string($cartid), // Función de escapado
+         mysql_real_escape_string($couponid)); // Función de escapado
+      $cres = mysql_query($check);  // Ejecuta la consulta de comprobación
+      if ($cres && mysql_num_rows($cres) > 0) // Comprueba si existe una fila
+      {
+         return False; // Existe una fila, termina la función y evita el insert duplicado
+      }
+
       $query = sprintf("INSERT into `cart_coupons` (`cart_id`, `coupon_id`) VALUES ('%d', '%d');",
                         mysql_real_escape_string($cartid),
                         mysql_real_escape_string($couponid));
