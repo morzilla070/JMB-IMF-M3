@@ -166,7 +166,7 @@ class Cart
    {
       mysql_query("BEGIN;");
       $items = Cart::cart_items($cart['id']);
-      $coupons = Cart::cart_coupons($cartid);
+      $coupons = Cart::cart_coupons($cart['id']);
       $sum = 0;
       foreach ($items as $item)
       {
