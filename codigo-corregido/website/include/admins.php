@@ -39,18 +39,17 @@ class Admins
       }
    }
 
-   function create_admin($login, $pass)
-   {
-      $query = sprintf("INSERT into `admin` (`id`, `login`, `password`) VALUES (NULL, '%s', SHA1('%s'));",
+   function create_admin($login, $pass){
+      // Cifra $pass con un salt aleatorio y el algoritmo bcrypt (actualmente/constante evolutiva)
+      $hash = password_hash($pass, PASSWORD_DEFAULT);
+      $query = sprintf("INSERT into `admin` (`id`, `login`, `password`) VALUES (NULL, '%s', '%s');",
 		       mysql_real_escape_string($login),
-		       mysql_real_escape_string($pass));
-      if ($res = mysql_query($query))
-      {
-	 return mysql_insert_id();
+		       mysql_real_escape_string($hash));
+      if ($res = mysql_query($query)){
+         return mysql_insert_id();
       }
-      else
-      {
-	 return False;
+      else{
+         return False;
       }
    }
 
@@ -76,20 +75,16 @@ class Admins
       mysql_query("DELETE from admin_session WHERE created_on < DATE_SUB( NOW(), INTERVAL 1 HOUR );");
    }
 
-   function check_login($admin, $pass)
-   {
-      $query = sprintf("SELECT * from `admin` where `login` like '%s' and `password` = SHA1( '%s' ) limit 1;",
-		       mysql_real_escape_string($admin),
-		       mysql_real_escape_string($pass));
+   function check_login($admin, $pass){
+      $query = sprintf("SELECT * from `admin` where `login` like '%s' limit 1;",
+		       mysql_real_escape_string($admin));
       $res = mysql_query($query);
-      if ($res)
-      {
-	 return mysql_fetch_assoc($res);
+      if ($res && $row = mysql_fetch_assoc($res)){
+         if (password_verify($pass, $row['password'])){
+            return $row;
+         }
       }
-      else
-      {
-	 return False;
-      }
+      return False;
    }
 
    function current_admin()
