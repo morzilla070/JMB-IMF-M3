@@ -36,7 +36,7 @@ SET character_set_client = utf8;
 CREATE TABLE `admin` (
   `id` int(10) unsigned NOT NULL auto_increment,
   `login` varchar(50) NOT NULL,
-  `password` char(40) NOT NULL,
+  `password` varchar(255) NOT NULL,
   PRIMARY KEY  (`id`)
 ) ENGINE=MyISAM AUTO_INCREMENT=6 DEFAULT CHARSET=utf8;
 SET character_set_client = @saved_cs_client;
