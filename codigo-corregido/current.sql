@@ -77,6 +77,18 @@ INSERT INTO `admin_session` VALUES (2,1,'2009-01-21 17:41:59');
 UNLOCK TABLES;
 
 --
+-- Estructura para tabla `login_attempts`
+--
+
+DROP TABLE IF EXISTS `login_attempts`;
+CREATE TABLE `login_attempts` (
+  `ip` varchar(45) NOT NULL,
+  `attempts` int(11) NOT NULL DEFAULT '0',
+  `last_attempt` datetime NOT NULL,
+  PRIMARY KEY (`ip`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+--
 -- Table structure for table `cart`
 --
 
