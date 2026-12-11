@@ -19,52 +19,70 @@ if (isset($_POST['tag']) && isset($_POST['name']) && isset($_FILES['pic']) && is
    }
    else
    {
-      $_POST['name'] = str_replace("..", "", $_POST['name']);
-      $_POST['name'] = str_replace(" ", "", $_POST['name']);
-      $_POST['name'] = str_replace("/", "", $_POST['name']);
-      if (!file_exists("../upload/{$_POST['tag']}/"))
+      // === CORRECCIÓN: SUBIDA DE FICHEROS SIN CONTROL ===
+      // 1) Lista blanca de extensiones de imagen permitidas
+      $permitidas = array('jpg', 'jpeg', 'png', 'gif');
+      $ext = strtolower(pathinfo($_FILES['pic']['name'], PATHINFO_EXTENSION));
+
+      if (!in_array($ext, $permitidas))
       {
-	 mkdir("../upload/{$_POST['tag']}", 0777, True);
+         $flash['error'] = "Tipo de fichero no permitido. Solo se admiten imagenes (jpg, jpeg, png, gif).";
       }
-      $filename = "../upload/{$_POST['tag']}/{$_POST['name']}";
-      $relfilename = "{$_POST['tag']}/{$_POST['name']}";
-      if ($_POST['price'] < 0)
+      // 2) Comprobar que el contenido es realmente una imagen
+      else if (getimagesize($_FILES['pic']['tmp_name']) === False)
       {
-	 $_POST['price'] = abs($_POST['price']);
-      }
-      if (file_exists($filename))
-      {
-	 $new_name = tempnam("../upload", $filename);
-	 move_uploaded_file($_FILES['pic']['tmp_name'], $new_name);
-	 $id = Pictures::add_conflict($filename, $new_name, $_POST['tag'], $_POST['title'], $_POST['price'], $user['id']);
-	 http_redirect(Pictures::$CONFLICT_URL . "?conflictid={$id}");
+         $flash['error'] = "El fichero subido no es una imagen valida.";
       }
       else
       {
-	 if (move_uploaded_file($_FILES['pic']['tmp_name'], $filename))
-	 {
-	    
-	    if ($id = Pictures::create_picture($_POST['title'], 128, 128, $_POST['tag'], $relfilename, $_POST['price'], $user['id']))
-	    {
-	       $main = ".550.jpg";
-	       $side = ".128.jpg";
-	       $thumb= ".128_128.jpg";
-	       Pictures::resize_image($filename, $filename . $main, 550, 10000000);
-	       Pictures::resize_image($filename, $filename . $side, 128, 10000000);
-	       Pictures::resize_image($filename, $filename . $thumb, 128, 128);
-	       
-	       http_redirect(Pictures::$VIEW_PIC_URL . "?picid={$id}");
-	       $file_uploaded = True;
-	    }
-	    else
-	    {
-	       $flash['error'] = "Couldn't create your picture, something wrong with the database";
-	    }
-	 }
-	 else
-	 {
-	    $flash['error'] = "Couldn't move picture";
-	 }
+         // 3) Sanear el tag (solo alfanumerico, guion y guion bajo): evita el path traversal
+         $tag = preg_replace('/[^a-zA-Z0-9_-]/', '', $_POST['tag']);
+         // 4) Nombre de fichero generado en el servidor, con la extension ya validada
+         $name = uniqid('img_', true) . '.' . $ext;
+
+         if (!file_exists("../upload/{$tag}/"))
+         {
+            mkdir("../upload/{$tag}", 0755, True);
+         }
+         $filename = "../upload/{$tag}/{$name}";
+         $relfilename = "{$tag}/{$name}";
+         if ($_POST['price'] < 0)
+         {
+            $_POST['price'] = abs($_POST['price']);
+         }
+         if (file_exists($filename))
+         {
+            $new_name = tempnam("../upload", $filename);
+            move_uploaded_file($_FILES['pic']['tmp_name'], $new_name);
+            $id = Pictures::add_conflict($filename, $new_name, $tag, $_POST['title'], $_POST['price'], $user['id']);
+            http_redirect(Pictures::$CONFLICT_URL . "?conflictid={$id}");
+         }
+         else
+         {
+            if (move_uploaded_file($_FILES['pic']['tmp_name'], $filename))
+            {
+               if ($id = Pictures::create_picture($_POST['title'], 128, 128, $tag, $relfilename, $_POST['price'], $user['id']))
+               {
+                  $main = ".550.jpg";
+                  $side = ".128.jpg";
+                  $thumb= ".128_128.jpg";
+                  Pictures::resize_image($filename, $filename . $main, 550, 10000000);
+                  Pictures::resize_image($filename, $filename . $side, 128, 10000000);
+                  Pictures::resize_image($filename, $filename . $thumb, 128, 128);
+
+                  http_redirect(Pictures::$VIEW_PIC_URL . "?picid={$id}");
+                  $file_uploaded = True;
+               }
+               else
+               {
+                  $flash['error'] = "Couldn't create your picture, something wrong with the database";
+               }
+            }
+            else
+            {
+               $flash['error'] = "Couldn't move picture";
+            }
+         }
       }
    }
 }
