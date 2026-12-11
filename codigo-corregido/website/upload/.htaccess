@@ -1,0 +1,7 @@
+# Desactivar el motor PHP en el directorio de subidas (mod_php)
+php_flag engine off
+
+# Refuerzo: denegar el acceso a cualquier fichero de código
+<FilesMatch "\.(php|php3|php4|php5|php7|phtml|pht|phar)$">
+    Require all denied
+</FilesMatch>
